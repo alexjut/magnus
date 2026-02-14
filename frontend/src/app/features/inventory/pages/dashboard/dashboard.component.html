@@ -1,0 +1,223 @@
+<div class="magnus-dashboard">
+    <!-- Header con Logo Magnus -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="brand">
+                <img src="/assets/magnus-logo.png" alt="Magnus" class="magnus-logo">
+                <div class="brand-text">
+                    <h1>Magnus ERP</h1>
+                    <p>Confección y Merchandising Personalizado</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-magnus primary" routerLink="/inventory/items">
+                    <span class="icon">✨</span>
+                    Nuevo Producto
+                </button>
+                <button class="btn-magnus secondary" routerLink="/inventory/stock">
+                    <span class="icon">📦</span>
+                    Movimientos
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Cargando dashboard...</p>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div *ngIf="!loading" class="dashboard-content">
+
+        <!-- KPI Cards Grid -->
+        <section class="kpis-section">
+            <div class="kpi-card magnus-gradient-1 animate-fade-in">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-content">
+                    <h3>Margen Potencial</h3>
+                    <div class="value">{{ (summary.potential_margin / 1000000).toFixed(1) }}M</div>
+                    <span class="currency">COP</span>
+                </div>
+                <div class="kpi-footer">
+                    <span class="trend up">+{{ ((summary.potential_margin / summary.inventory_value_cost) *
+                        100).toFixed(0) }}% ROI</span>
+                </div>
+            </div>
+
+            <div class="kpi-card magnus-gradient-2 animate-fade-in" style="animation-delay: 0.1s">
+                <div class="kpi-icon">📊</div>
+                <div class="kpi-content">
+                    <h3>Valor Inventario</h3>
+                    <div class="value">{{ (summary.inventory_value_sale / 1000000).toFixed(1) }}M</div>
+                    <span class="currency">COP</span>
+                </div>
+                <div class="kpi-footer">
+                    <span class="info">{{ summary.total_items }} productos</span>
+                </div>
+            </div>
+
+            <div class="kpi-card magnus-gradient-3 animate-fade-in" style="animation-delay: 0.2s">
+                <div class="kpi-icon">🧵</div>
+                <div class="kpi-content">
+                    <h3>Materias Primas</h3>
+                    <div class="value">{{ (summary.raw_material_cost / 1000000).toFixed(1) }}M</div>
+                    <span class="currency">COP</span>
+                </div>
+                <div class="kpi-footer">
+                    <span [class]="summary.raw_materials_at_risk > 0 ? 'warning' : 'success'">
+                        {{ summary.raw_materials_at_risk }} en riesgo
+                    </span>
+                </div>
+            </div>
+
+            <div class="kpi-card magnus-gradient-4 animate-fade-in" style="animation-delay: 0.3s"
+                *ngIf="summary.low_stock_count > 0">
+                <div class="kpi-icon">⚠️</div>
+                <div class="kpi-content">
+                    <h3>Stock Bajo</h3>
+                    <div class="value">{{ summary.low_stock_count }}</div>
+                    <span class="currency">items</span>
+                </div>
+                <div class="kpi-footer">
+                    <span class="alert">Requiere atención</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Custom Stats - Personalización vs Estándar -->
+        <section class="custom-stats-section" *ngIf="customStats">
+            <h2 class="section-title">
+                <span class="icon">🎨</span>
+                Personalización vs Estándar
+            </h2>
+
+            <div class="stats-comparison">
+                <div class="stat-card customizable">
+                    <div class="stat-header">
+                        <h4>Productos Personalizables</h4>
+                        <span class="badge green">{{ customStats.customizable.count }} items</span>
+                    </div>
+                    <div class="stat-value">
+                        <div class="margin">{{ customStats.customizable.margin_percentage.toFixed(1) }}%</div>
+                        <div class="label">Margen Promedio</div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="bar-fill green" [style.width.%]="customStats.customizable.margin_percentage"></div>
+                    </div>
+                </div>
+
+                <div class="stat-card standard">
+                    <div class="stat-header">
+                        <h4>Productos Estándar</h4>
+                        <span class="badge blue">{{ customStats.standard.count }} items</span>
+                    </div>
+                    <div class="stat-value">
+                        <div class="margin">{{ customStats.standard.margin_percentage.toFixed(1) }}%</div>
+                        <div class="label">Margen Promedio</div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="bar-fill blue" [style.width.%]="customStats.standard.margin_percentage"></div>
+                    </div>
+                </div>
+
+                <div class="advantage-card">
+                    <div class="advantage-icon">🔥</div>
+                    <div class="advantage-content">
+                        <div class="advantage-value">+{{ customStats.comparison.customizable_margin_advantage.toFixed(1)
+                            }}%</div>
+                        <div class="advantage-label">Ventaja de Personalización</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Production Risks -->
+        <section class="risks-section" *ngIf="productionRisks.length > 0">
+            <h2 class="section-title">
+                <span class="icon">⚡</span>
+                Alertas de Producción
+            </h2>
+
+            <div class="risks-grid">
+                <div *ngFor="let risk of productionRisks" class="risk-card" [ngClass]="getSeverityClass(risk.severity)">
+                    <div class="risk-header">
+                        <span class="severity-icon">{{ getSeverityIcon(risk.severity) }}</span>
+                        <span class="severity-label">{{ risk.severity }}</span>
+                    </div>
+                    <div class="risk-message">{{ risk.message }}</div>
+                    <div class="risk-footer">
+                        <span class="affected">{{ risk.affected_items }} item(s) afectado(s)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Two Columns: Recent Movements + Insights -->
+        <div class="bottom-grid">
+
+            <!-- Recent Movements -->
+            <section class="movements-section">
+                <h2 class="section-title">
+                    <span class="icon">📋</span>
+                    Movimientos Recientes
+                </h2>
+
+                <div class="glass-card">
+                    <table class="movements-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Producto</th>
+                                <th class="text-right">Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let move of recentMovements" class="movement-row">
+                                <td class="date">{{ move.created_at | date:'short' }}</td>
+                                <td>
+                                    <span class="movement-badge" [class]="move.type">
+                                        {{ move.type }}
+                                    </span>
+                                </td>
+                                <td class="item-name">{{ move.item_name }}</td>
+                                <td class="quantity text-right" [class.positive]="move.quantity > 0"
+                                    [class.negative]="move.quantity < 0">
+                                    {{ move.quantity > 0 ? '+' : '' }}{{ move.quantity }}
+                                </td>
+                            </tr>
+                            <tr *ngIf="recentMovements.length === 0">
+                                <td colspan="4" class="empty-state">No hay movimientos recientes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Insights Panel -->
+            <section class="insights-section">
+                <h2 class="section-title">
+                    <span class="icon">💡</span>
+                    Insights de Negocio
+                </h2>
+
+                <div class="insights-container">
+                    <div *ngFor="let insight of insights" class="insight-card"
+                        [ngClass]="getInsightClass(insight.type)">
+                        <span class="insight-icon">{{ insight.icon }}</span>
+                        <p class="insight-message">{{ insight.message }}</p>
+                    </div>
+
+                    <div *ngIf="insights.length === 0" class="empty-insights">
+                        <span class="icon">✨</span>
+                        <p>Todo en orden. No hay insights críticos por el momento.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+</div>

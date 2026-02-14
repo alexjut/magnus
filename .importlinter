@@ -1,0 +1,16 @@
+[importlinter]
+root_package = config
+
+[importlinter:contract:1]
+name = Strict Module Boundaries
+type = forbidden
+source_modules =
+    inventory
+    quotations
+forbidden_modules =
+    inventory
+    quotations
+allow_indirect_imports = True
+ignore_imports =
+    quotations.models -> inventory.models
+    inventory.models -> quotations.models

@@ -1,0 +1,131 @@
+@import 'variables';
+@import 'mixins';
+
+.list-container {
+    padding: $spacing-unit * 3;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-unit * 4;
+
+    h1 {
+        font-size: 2rem;
+        margin: 0;
+        background: linear-gradient(to right, #fff, $primary-color);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+.glass-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: $spacing-unit * 2;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: $text-color;
+    }
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444; // Red for inactive
+
+    &.active {
+        background: #22c55e;
+    }
+
+    // Green for active
+}
+
+// Reuse modal styles via mixin or shared file ideally, but duplicating for safety in this scope
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-card {
+    @include glass-panel;
+    width: 100%;
+    max-width: 400px;
+    padding: $spacing-unit * 4;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-unit * 2;
+    margin-top: $spacing-unit * 4;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+
+    &:hover {
+        opacity: 1;
+    }
+}
+
+input,
+select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 6px;
+
+    &:focus {
+        border-color: $primary-color;
+        outline: none;
+    }
+}
+
+.text-right {
+    text-align: right;
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.font-mono {
+    font-family: monospace;
+}
+
+.text-muted {
+    color: $text-muted;
+}

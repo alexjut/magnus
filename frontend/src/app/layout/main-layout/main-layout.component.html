@@ -1,0 +1,135 @@
+<div class="layout-container">
+  <app-toast></app-toast>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      Magnus <span class="badge">ERP</span>
+    </div>
+    <nav class="nav-links">
+      <!-- Home Section -->
+      <div class="nav-group">
+        <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
+          <span class="icon">🏠</span> Inicio
+        </a>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <!-- Inventory Section -->
+      <div class="nav-group">
+        <div class="nav-header">INVENTARIO</div>
+
+        <a routerLink="/inventory" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
+          <span class="icon">📊</span> Dashboard
+        </a>
+
+        <a routerLink="/inventory/items" routerLinkActive="active" class="nav-item">
+          <span class="icon">📦</span> Catálogo
+        </a>
+
+        <a routerLink="/inventory/locations" routerLinkActive="active" class="nav-item">
+          <span class="icon">🏭</span> Ubicaciones
+        </a>
+
+        <!-- Placeholder for future Stock/Ledger view -->
+        <a routerLink="/inventory/stock" routerLinkActive="active" class="nav-item">
+          <span class="icon">📈</span> Movimientos
+        </a>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <!-- Sales/Quotations Section -->
+      <div class="nav-group">
+        <div class="nav-header">VENTAS</div>
+        <a routerLink="/quotations" routerLinkActive="active" class="nav-item">
+          <span class="icon">📄</span> Cotizaciones
+        </a>
+        <a routerLink="/sales/customers" routerLinkActive="active" class="nav-item">
+          <span class="icon">👥</span> Clientes
+        </a>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <!-- 🆕 CONTABILIDAD (Módulo completo) -->
+      <div class="nav-group">
+        <div class="nav-header">CONTABILIDAD</div>
+
+        <a routerLink="/contabilidad" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+          class="nav-item">
+          <span class="icon">🏠</span> Dashboard
+        </a>
+
+        <a routerLink="/contabilidad/plan-de-cuentas" routerLinkActive="active" class="nav-item">
+          <span class="icon">📋</span> Plan de Cuentas
+        </a>
+
+        <a routerLink="/contabilidad/asientos-contables" routerLinkActive="active" class="nav-item">
+          <span class="icon">✍️</span> Asientos Contables
+        </a>
+
+        <a routerLink="/contabilidad/terceros" routerLinkActive="active" class="nav-item">
+          <span class="icon">👥</span> Terceros
+        </a>
+
+        <a routerLink="/contabilidad/centros-de-costo" routerLinkActive="active" class="nav-item">
+          <span class="icon">🎯</span> Centros de Costo
+        </a>
+
+        <a routerLink="/contabilidad/politicas" routerLinkActive="active" class="nav-item">
+          <span class="icon">⚙️</span> Políticas Contables
+        </a>
+
+        <a routerLink="/contabilidad/periodos" routerLinkActive="active" class="nav-item">
+          <span class="icon">📅</span> Períodos Contables
+        </a>
+
+        <a routerLink="/contabilidad/presupuestos" routerLinkActive="active" class="nav-item">
+          <span class="icon">💰</span> Presupuestos
+        </a>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <!-- Configuration Section -->
+      <div class="nav-group">
+        <div class="nav-header">CONFIGURACIÓN</div>
+        <a routerLink="/inventory/configuration" routerLinkActive="active" class="nav-item">
+          <span class="icon">⚙️</span> Categorías y Atributos
+        </a>
+      </div>
+    </nav>
+
+    <div class="nav-footer">
+      <div class="user-info" *ngIf="authService.isAuthenticated()">
+        <div class="avatar">U</div>
+        <div class="details">
+          <span class="name">Usuario</span>
+          <span class="role">Admin</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Navbar -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <h1 class="page-title">Panel Principal</h1>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn-logout" (click)="logout()">
+          Cerrar Sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

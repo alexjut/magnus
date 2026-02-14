@@ -1,0 +1,194 @@
+<div class="list-container">
+    <header class="list-header">
+        <div class="header-content">
+            <h1>Catálogo General</h1>
+            <p>Gestiona todos tus productos y materiales</p>
+        </div>
+        <button class="btn-primary" (click)="openCreateModal()">+ Nuevo Item</button>
+    </header>
+
+    <div class="controls-bar">
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="activeTab === 'all'" (click)="setTab('all')">Todo</button>
+            <button class="tab-btn" [class.active]="activeTab === 'material'" (click)="setTab('material')">Materias
+                Primas</button>
+            <button class="tab-btn" [class.active]="activeTab === 'product'" (click)="setTab('product')">Inventario de
+                Venta</button>
+        </div>
+
+        <div class="search-box">
+            <span class="icon">🔍</span>
+            <input type="text" placeholder="Buscar por nombre o SKU..." [(ngModel)]="searchTerm"
+                (ngModelChange)="filterItems()">
+        </div>
+    </div>
+
+    <div class="card table-card">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Color</th>
+                    <th>Talla</th>
+                    <th>Costo</th>
+                    <th>Precio Venta</th>
+                    <th>Stock</th>
+                    <th>Descripción</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of filteredItems">
+                    <td class="font-mono font-bold text-gray-700">{{ item.sku || 'N/A' }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>
+                        <span *ngIf="item.category_details"
+                            class="badge bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                            {{ item.category_details.name }}
+                        </span>
+                        <span *ngIf="!item.category_details" class="text-gray-400">-</span>
+                    </td>
+                    <td>
+                        <div *ngIf="item.color_details" class="flex items-center gap-2">
+                            <div [style.background-color]="item.color_details.hex_code"
+                                class="w-4 h-4 rounded-full border border-gray-300"></div>
+                            <span class="text-sm">{{ item.color_details.name }}</span>
+                        </div>
+                        <span *ngIf="!item.color_details" class="text-gray-400">-</span>
+                    </td>
+                    <td>
+                        <span *ngIf="item.size_details" class="font-mono font-bold text-gray-600">{{
+                            item.size_details.sku_code }}</span>
+                        <span *ngIf="!item.size_details" class="text-gray-400">-</span>
+                    </td>
+                    <td class="text-right font-mono">
+                        <span *ngIf="item.cost" class="text-gray-700">${{ item.cost | number:'1.0-0' }}</span>
+                        <span *ngIf="!item.cost" class="text-gray-400">-</span>
+                    </td>
+                    <td class="text-right font-mono font-bold">
+                        <span *ngIf="item.sale_price" class="text-green-700">${{ item.sale_price | number:'1.0-0'
+                            }}</span>
+                        <span *ngIf="!item.sale_price" class="text-gray-400">-</span>
+                    </td>
+                    <td>
+                        <span [class.text-red-600]="item.current_stock <= 0" class="font-bold">
+                            {{ item.current_stock | number:'1.0-2' }}
+                        </span>
+                    </td>
+                    <td class="text-muted truncate max-w-xs">{{ item.description || '-' }}</td>
+                    <td class="text-right actions-cell">
+                        <button class="btn-icon" title="Editar" (click)="editItem(item)">✏️</button>
+                        <button class="btn-icon delete" (click)="deleteItem(item)" title="Eliminar">🗑️</button>
+                    </td>
+                </tr>
+                <tr *ngIf="filteredItems.length === 0 && !loading">
+                    <td colspan="10" class="text-center text-muted py-8">
+                        No se encontraron items.
+                        <br>
+                        <small>Intenta ajustar los filtros o agrega un nuevo producto.</small>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Simple Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2>{{ modalMode === 'create' ? 'Nuevo Item' : 'Editar Item' }}</h2>
+
+        <div class="tabs">
+            <button [class.active]="selectedType === 'material'" (click)="selectedType = 'material'">Materia
+                Prima</button>
+            <button [class.active]="selectedType === 'product'" (click)="selectedType = 'product'">Producto
+                Terminado</button>
+        </div>
+
+        <form (ngSubmit)="saveItem()">
+            <div class="form-group">
+                <label>SKU (Dejar vacío para autogenerar)</label>
+                <div class="flex gap-2">
+                    <input type="text" [(ngModel)]="currentItem.sku" name="sku"
+                        placeholder="Auto-generado si se selecciona categoría" class="flex-1">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label>Categoría (Material/Tipo)</label>
+                    <select [(ngModel)]="currentItem.category" name="category" class="w-full border p-2 rounded">
+                        <option [ngValue]="null">-- Seleccionar --</option>
+                        <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }} ({{ cat.sku_prefix }})
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Color / Variante</label>
+                    <select [(ngModel)]="currentItem.color" name="color" class="w-full border p-2 rounded">
+                        <option [ngValue]="null">-- Seleccionar --</option>
+                        <option *ngFor="let col of colors" [value]="col.id">{{ col.name }}</option>
+                    </select>
+                </div>
+                <div class="form-group col-span-2">
+                    <label>Talla / Tamaño</label>
+                    <select [(ngModel)]="currentItem.size" name="size" class="w-full border p-2 rounded">
+                        <option [ngValue]="null">-- Seleccionar --</option>
+                        <option *ngFor="let s of sizes" [value]="s.id">{{ s.name }} ({{ s.sku_code }})</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nombre</label>
+                <input type="text" [(ngModel)]="currentItem.name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Descripción</label>
+                <textarea [(ngModel)]="currentItem.description" name="desc" rows="3"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label>Costo Unitario ($)</label>
+                    <input type="number" [(ngModel)]="currentItem.cost" name="cost" min="0" step="1" placeholder="0">
+                </div>
+
+                <div class="form-group" *ngIf="selectedType === 'product'">
+                    <label>Precio de Venta ($)</label>
+                    <input type="number" [(ngModel)]="currentItem.sale_price" name="sale_price" min="0" step="1"
+                        placeholder="0">
+                </div>
+            </div>
+
+            <!-- Type Specific Fields -->
+            <div *ngIf="selectedType === 'material'" class="p-3 bg-white-10 rounded">
+                <div class="form-group">
+                    <label>Nivel de Reorden</label>
+                    <input type="number" [(ngModel)]="currentItem.reorder_level" name="reorder_level">
+                </div>
+            </div>
+
+            <!-- Product Fields -->
+            <div *ngIf="selectedType === 'product'">
+                <div class="form-row">
+                    <label>
+                        <input type="checkbox" [(ngModel)]="currentItem.is_sellable" name="is_sellable"> Es Vendible
+                    </label>
+                    <label>
+                        <input type="checkbox" [(ngModel)]="currentItem.is_producible" name="is_producible"> Es
+                        Producibles
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>

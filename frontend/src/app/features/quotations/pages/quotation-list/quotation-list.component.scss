@@ -1,0 +1,31 @@
+.status-draft {
+    background: #95a5a6;
+    color: white;
+}
+
+.status-sent {
+    background: #3498db;
+    color: white;
+}
+
+.status-accepted {
+    background: #27ae60;
+    color: white;
+}
+
+.status-rejected {
+    background: #e74c3c;
+    color: white;
+}
+
+.status-expired {
+    background: #e67e22;
+    color: white;
+}
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}

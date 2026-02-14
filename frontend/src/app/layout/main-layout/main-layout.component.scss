@@ -1,0 +1,191 @@
+@import 'variables';
+@import 'mixins';
+
+.layout-container {
+    display: flex;
+    height: 100vh;
+    background: $background-color;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 260px;
+    @include glass-panel;
+    margin: $spacing-unit;
+    border-radius: $border-radius-lg;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.logo {
+    padding: $spacing-unit * 3;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: $text-color;
+    display: flex;
+    align-items: center;
+    gap: $spacing-unit;
+
+    .badge {
+        font-size: 0.7rem;
+        background: $primary-color;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 4px;
+        text-transform: uppercase;
+    }
+}
+
+.nav-links {
+    flex: 1;
+    padding: 0 $spacing-unit * 2;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-unit;
+    overflow-y: auto;
+}
+
+.nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav-header {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: $spacing-unit * 2;
+    margin-bottom: $spacing-unit;
+    padding-left: $spacing-unit;
+    letter-spacing: 1px;
+}
+
+.nav-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.05);
+    margin: $spacing-unit * 2 0;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-unit;
+    padding: 10px $spacing-unit * 2;
+    color: $text-muted;
+    text-decoration: none;
+    border-radius: $border-radius;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    font-size: 0.95rem;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        transform: translateX(3px);
+    }
+
+    &.active {
+        background: linear-gradient(90deg, rgba($primary-color, 0.15), transparent);
+        border-left: 3px solid $primary-color;
+        color: white;
+    }
+
+    .icon {
+        font-size: 1.1rem;
+        width: 20px;
+        text-align: center;
+    }
+}
+
+.nav-footer {
+    padding: $spacing-unit * 2;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: $spacing-unit;
+        padding: 10px;
+        border-radius: $border-radius;
+        background: rgba(0, 0, 0, 0.2);
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: $secondary-color;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .details {
+            display: flex;
+            flex-direction: column;
+
+            .name {
+                color: white;
+                font-weight: 600;
+                font-size: 0.9rem;
+            }
+
+            .role {
+                font-size: 0.7rem;
+                color: $text-muted;
+            }
+        }
+    }
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: $spacing-unit;
+    padding-left: 0;
+    overflow: hidden;
+}
+
+.top-nav {
+    @include glass-panel;
+    border-radius: $border-radius-lg;
+    margin-bottom: $spacing-unit;
+    padding: $spacing-unit * 2 $spacing-unit * 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.page-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: $text-color;
+    margin: 0;
+}
+
+.btn-logout {
+    background: rgba(255, 50, 50, 0.1);
+    color: #ff6b6b;
+    border: 1px solid rgba(255, 50, 50, 0.2);
+    padding: 8px 16px;
+    border-radius: $border-radius;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+
+    &:hover {
+        background: rgba(255, 50, 50, 0.2);
+    }
+}
+
+.content-area {
+    flex: 1;
+    // Transparent base, pages handle their own glass/cards
+    background: transparent;
+    border-radius: 0;
+    overflow-y: auto;
+}

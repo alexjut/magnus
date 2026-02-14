@@ -1,0 +1,145 @@
+@import 'variables';
+@import 'mixins';
+
+.ledger-container {
+    padding: $spacing-unit * 3;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-unit * 4;
+
+    h1 {
+        font-size: 2rem;
+        margin: 0;
+        background: linear-gradient(to right, #fff, $primary-color);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+.glass-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: $spacing-unit * 2;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: $text-color;
+    }
+
+    th {
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        color: $text-muted;
+    }
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+
+    &.badge-in {
+        background: rgba($success-color, 0.2);
+        color: $success-color;
+    }
+
+    &.badge-out {
+        background: rgba($error-color, 0.2);
+        color: $error-color;
+    }
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-muted {
+    color: $text-muted;
+}
+
+.font-mono {
+    font-family: monospace;
+}
+
+.text-green {
+    color: $success-color;
+}
+
+.text-red {
+    color: $error-color;
+}
+
+// Modal Logic (Reused)
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-card {
+    @include glass-panel;
+    width: 100%;
+    max-width: 500px;
+    padding: $spacing-unit * 4;
+}
+
+.form-group {
+    margin-bottom: $spacing-unit * 2;
+
+    label {
+        display: block;
+        margin-bottom: 5px;
+        color: $text-muted;
+        font-size: 0.9rem;
+    }
+}
+
+input,
+select {
+    width: 100%;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 6px;
+
+    &:focus {
+        border-color: $primary-color;
+        outline: none;
+    }
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-unit * 2;
+    margin-top: $spacing-unit * 4;
+}
+
+.hint {
+    font-size: 0.8rem;
+    color: $warning-color;
+    margin-top: 4px;
+    display: block;
+}

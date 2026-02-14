@@ -1,0 +1,91 @@
+<div class="ledger-container">
+    <header class="page-header">
+        <div class="header-content">
+            <h1>Movimientos de Stock</h1>
+            <p>Historial completo de entradas y salidas</p>
+        </div>
+        <button class="btn-primary" (click)="openModal()">+ Nuevo Movimiento</button>
+    </header>
+
+    <div class="card table-card">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Item</th>
+                    <th>Ubicación</th>
+                    <th>Descripción</th>
+                    <th class="text-right">Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let move of movements">
+                    <td>{{ move.created_at | date:'medium' }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="toNumber(move.quantity) >= 0 ? 'badge-in' : 'badge-out'">
+                            {{ move.movement_type }}
+                        </span>
+                    </td>
+                    <td>{{ move.item_name }}</td>
+                    <td>{{ move.location_name }}</td>
+                    <td class="text-muted">{{ move.description || '-' }}</td>
+                    <td class="text-right font-mono" [class.text-green]="toNumber(move.quantity) > 0"
+                        [class.text-red]="toNumber(move.quantity) < 0">
+                        {{ move.quantity }}
+                    </td>
+                </tr>
+                <tr *ngIf="movements.length === 0 && !loading">
+                    <td colspan="6" class="text-center text-muted">No hay movimientos registrados.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2>Registrar Movimiento</h2>
+
+        <form (ngSubmit)="submitMovement()">
+            <div class="form-group">
+                <label>Tipo de Movimiento</label>
+                <select [(ngModel)]="newMovement.movement_type" name="type" required>
+                    <option *ngFor="let t of movementTypes" [value]="t.value">{{ t.label }}</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Ítem</label>
+                <select class="form-control" [(ngModel)]="newMovement.item" name="item" required>
+                    <option *ngFor="let i of items" [value]="i.id">{{ i.name }} ({{ i.sku }})</option>
+                </select>
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Ubicación</label>
+                <select class="form-control" [(ngModel)]="newMovement.location" name="location" required>
+                    <option *ngFor="let l of locations" [value]="l.id">{{ l.name }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Cantidad</label>
+                <input type="number" [(ngModel)]="newMovement.quantity" name="quantity" required min="0.01">
+                <small class="hint" *ngIf="newMovement.movement_type === 'OUT'">Se registrará como negativo
+                    automáticamente</small>
+            </div>
+
+            <div class="form-group">
+                <label>Descripción / Nota</label>
+                <input type="text" [(ngModel)]="newMovement.description" name="desc">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
+                <button type="button" class="btn-primary" (click)="submitMovement()"
+                    [disabled]="!newMovement.item || !newMovement.location || !newMovement.quantity">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="list-container">
+    <header class="list-header">
+        <div class="header-content">
+            <h1>Ubicaciones</h1>
+            <p>Gestiona almacenes, estantes y zonas</p>
+        </div>
+        <button class="btn-primary" (click)="openCreateModal()">+ Nueva Ubicación</button>
+    </header>
+
+    <div class="controls-bar">
+        <div class="search-box">
+            <span class="icon">🔍</span>
+            <input type="text" placeholder="Buscar..." [(ngModel)]="searchTerm" (ngModelChange)="filterItems()">
+        </div>
+    </div>
+
+    <div class="card table-card">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Slug</th>
+                    <th>Estado</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let loc of filteredLocations">
+                    <td class="font-bold">{{ loc.name }}</td>
+                    <td><span class="badge">{{ loc.type }}</span></td>
+                    <td class="font-mono text-muted">{{ loc.slug }}</td>
+                    <td>
+                        <span class="status-dot" [class.active]="loc.is_active"></span>
+                    </td>
+                    <td class="text-right actions-cell">
+                        <button class="btn-icon" (click)="openEditModal(loc)">✏️</button>
+                        <button class="btn-icon delete" (click)="deleteLocation(loc.id!)">🗑️</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2>{{ modalMode === 'create' ? 'Nueva Ubicación' : 'Editar Ubicación' }}</h2>
+
+        <form (ngSubmit)="saveLocation()">
+            <div class="form-group">
+                <label>Nombre</label>
+                <input type="text" [(ngModel)]="currentLocation.name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Slug (Opcional - Auto-generado)</label>
+                <input type="text" [(ngModel)]="currentLocation.slug" name="slug"
+                    placeholder="Dejar vacío para auto-generar">
+            </div>
+
+            <div class="form-group">
+                <label>Tipo</label>
+                <select [(ngModel)]="currentLocation.type" name="type">
+                    <option *ngFor="let t of locationTypes" [value]="t.value">{{ t.label }}</option>
+                </select>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label>
+                    <input type="checkbox" [(ngModel)]="currentLocation.is_active" name="is_active"> Activo
+                </label>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>

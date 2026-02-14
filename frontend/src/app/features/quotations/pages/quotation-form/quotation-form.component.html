@@ -1,0 +1,132 @@
+<div class="form-container">
+    <header class="form-header">
+        <h1>Nueva Cotización</h1>
+        <p>Crea una cotización profesional con cálculo automático de IVA</p>
+    </header>
+
+    <div class="card">
+        <h3>📋 Datos del Cliente</h3>
+
+        <div class="form-group">
+            <label>Cliente Registrado (opcional)</label>
+            <select [(ngModel)]="quotation.customer" name="customer">
+                <option [ngValue]="null">-- Nuevo Cliente (temporal) --</option>
+                <option *ngFor="let c of customers" [value]="c.id">{{ c.name }}</option>
+            </select>
+        </div>
+
+        <div *ngIf="!quotation.customer" class="grid grid-cols-2 gap-4">
+            <div class="form-group">
+                <label>Nombre *</label>
+                <input type="text" [(ngModel)]="quotation.customer_name" name="customer_name"
+                    placeholder="Nombre del cliente">
+            </div>
+            <div class="form-group">
+                <label>Cédula/NIT</label>
+                <input type="text" [(ngModel)]="quotation.customer_tax_id" name="customer_tax_id"
+                    placeholder="123456789">
+            </div>
+            <div class="form-group">
+                <label>Teléfono</label>
+                <input type="text" [(ngModel)]="quotation.customer_phone" name="customer_phone"
+                    placeholder="312 307 3700">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" [(ngModel)]="quotation.customer_email" name="customer_email"
+                    placeholder="cliente@example.com">
+            </div>
+            <div class="form-group col-span-2">
+                <label>Ciudad</label>
+                <input type="text" [(ngModel)]="quotation.customer_city" name="customer_city" placeholder="Bogotá">
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <h3>🛒 Productos</h3>
+
+        <div class="flex gap-4 mb-4">
+            <div class="flex-1">
+                <label>Producto</label>
+                <select [(ngModel)]="newItem.product" name="product" class="w-full">
+                    <option [ngValue]="null">-- Seleccionar Producto --</option>
+                    <option *ngFor="let p of products" [value]="p.id">
+                        {{ p.name }} - ${{ p.sale_price | number:'1.0-0' }}
+                    </option>
+                </select>
+            </div>
+            <div style="width: 150px;">
+                <label>Cantidad</label>
+                <input type="number" [(ngModel)]="newItem.quantity" name="quantity" min="1" class="w-full">
+            </div>
+            <div class="self-end">
+                <button type="button" class="btn-primary" (click)="addProduct()">+ Agregar</button>
+            </div>
+        </div>
+
+        <table class="glass-table" *ngIf="items.length > 0">
+            <thead>
+                <tr>
+                    <th>Descripción</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unit.</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of items; let i = index">
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.unit_price | number:'1.0-0' }}</td>
+                    <td class="font-bold">${{ item.line_total | number:'1.0-0' }}</td>
+                    <td class="text-right">
+                        <button type="button" class="btn-icon delete" (click)="removeItem(i)">🗑️</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="totals-box mt-4" *ngIf="items.length > 0">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span class="font-mono">${{ subtotal | number:'1.0-0' }}</span>
+            </div>
+            <div class="total-row">
+                <span>IVA ({{ quotation.iva_percentage }}%):</span>
+                <span class="font-mono">${{ iva | number:'1.0-0' }}</span>
+            </div>
+            <div class="total-row total-final">
+                <span>TOTAL:</span>
+                <span class="font-mono font-bold">${{ total | number:'1.0-0' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <h3>📝 Términos y Condiciones</h3>
+
+        <div class="form-group">
+            <label>Forma de Pago</label>
+            <textarea [(ngModel)]="quotation.payment_terms" name="payment_terms" rows="2"></textarea>
+            <small class="text-muted">Se ajustará automáticamente según stock disponible</small>
+        </div>
+
+        <div class="form-group">
+            <label>Tiempo de Entrega</label>
+            <input type="text" [(ngModel)]="quotation.delivery_time" name="delivery_time">
+        </div>
+
+        <div class="form-group">
+            <label>Observaciones</label>
+            <textarea [(ngModel)]="quotation.observations" name="observations" rows="3"
+                placeholder="Notas adicionales..."></textarea>
+        </div>
+    </div>
+
+    <div class="form-actions mt-4">
+        <button type="button" class="btn-secondary" routerLink="/quotations">Cancelar</button>
+        <button type="button" class="btn-primary" (click)="saveQuotation()">Crear Cotización</button>
+    </div>
+</div>

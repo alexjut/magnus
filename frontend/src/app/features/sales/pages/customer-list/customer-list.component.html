@@ -1,0 +1,107 @@
+<div class="list-container">
+    <header class="list-header">
+        <div class="header-content">
+            <h1>Clientes</h1>
+            <p class="text-gray-500">Gestión de cartera de clientes (CRM)</p>
+        </div>
+        <button class="btn-primary" (click)="openCreateModal()">+ Nuevo Cliente</button>
+    </header>
+
+    <div class="controls-bar">
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Buscar por nombre o documento..." [(ngModel)]="searchTerm">
+        </div>
+    </div>
+
+    <div class="card table-card">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Documento/NIT</th>
+                    <th>Tipo</th>
+                    <th>Email</th>
+                    <th>Teléfono</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let customer of filteredCustomers">
+                    <td class="font-medium">{{ customer.name }}</td>
+                    <td class="font-mono text-gray-600">{{ customer.tax_id }}</td>
+                    <td>
+                        <span class="badge"
+                            [ngClass]="{'retail': customer.customer_type === 'RETAIL', 'wholesale': customer.customer_type === 'WHOLESALE'}">
+                            {{ customer.customer_type === 'RETAIL' ? 'Minorista' : 'Mayorista' }}
+                        </span>
+                    </td>
+                    <td>{{ customer.email || '-' }}</td>
+                    <td>{{ customer.phone || '-' }}</td>
+                    <td class="text-right">
+                        <button class="text-blue-600 hover:text-blue-800 mr-3"
+                            (click)="editCustomer(customer)">✏️</button>
+                        <button class="text-red-500 hover:text-red-700"
+                            (click)="deleteCustomer(customer.id)">🗑️</button>
+                    </td>
+                </tr>
+                <tr *ngIf="filteredCustomers.length === 0 && !isLoading">
+                    <td colspan="6" class="text-center py-8 text-gray-500">
+                        No se encontraron clientes.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2>{{ modalMode === 'create' ? 'Nuevo Cliente' : 'Editar Cliente' }}</h2>
+
+        <form (ngSubmit)="saveCustomer()">
+            <div class="form-group">
+                <label>Nombre Completo / Razón Social</label>
+                <input type="text" [(ngModel)]="currentCustomer.name" name="name" required>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label>Documento / NIT</label>
+                    <input type="text" [(ngModel)]="currentCustomer.tax_id" name="tax_id" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Cliente</label>
+                    <select [(ngModel)]="currentCustomer.customer_type" name="customer_type">
+                        <option value="RETAIL">Minorista</option>
+                        <option value="WHOLESALE">Mayorista</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" [(ngModel)]="currentCustomer.email" name="email">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" [(ngModel)]="currentCustomer.phone" name="phone">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Dirección</label>
+                <textarea [(ngModel)]="currentCustomer.address" name="address" rows="2"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" class="px-4 py-2 border rounded-lg text-gray-600 hover:bg-gray-50"
+                    (click)="closeModal()">Cancelar</button>
+                <button type="submit"
+                    class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>

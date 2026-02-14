@@ -1,0 +1,118 @@
+<div class="container mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6 text-gray-800">Configuración de SKU</h1>
+    <p class="mb-4 text-gray-600">Gestiona Categorías y Colores para la generación automática de SKU.</p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Categories Section -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4 text-indigo-600">Categorías (Prefijos)</h2>
+
+            <!-- Add Form -->
+            <div class="mb-4 flex gap-2">
+                <input [(ngModel)]="newCategory.name" placeholder="Nombre (ej: Piel Durazno)"
+                    class="border p-2 rounded flex-1">
+                <input [(ngModel)]="newCategory.sku_prefix" placeholder="Prefijo (ej: PD)"
+                    class="border p-2 rounded w-24 uppercase" maxlength="3">
+                <button (click)="addCategory()"
+                    class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Agregar</button>
+            </div>
+
+            <!-- Table -->
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="p-2 border-b">Nombre</th>
+                        <th class="p-2 border-b">Prefijo</th>
+                        <th class="p-2 border-b">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let cat of categories" class="hover:bg-gray-50">
+                        <td class="p-2 border-b">{{ cat.name }}</td>
+                        <td class="p-2 border-b font-mono text-blue-600 font-bold">{{ cat.sku_prefix }}</td>
+                        <td class="p-2 border-b">
+                            <button (click)="deleteCategory(cat.id)"
+                                class="text-red-500 hover:text-red-700">Eliminar</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Colors Section -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4 text-pink-600">Colores (Códigos)</h2>
+
+            <!-- Add Form -->
+            <div class="mb-4 flex gap-2 flex-wrap">
+                <input [(ngModel)]="newColor.name" placeholder="Nombre (ej: Rojo)" class="border p-2 rounded flex-1">
+                <input [(ngModel)]="newColor.sku_code" placeholder="Código (ej: RD)"
+                    class="border p-2 rounded w-20 uppercase" maxlength="3">
+                <input type="color" [(ngModel)]="newColor.hex_code" class="h-10 w-10 border rounded cursor-pointer">
+                <button (click)="addColor()"
+                    class="bg-pink-600 text-white px-4 py-2 rounded hover:bg-pink-700">Agregar</button>
+            </div>
+
+            <!-- Table -->
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="p-2 border-b">Color</th>
+                        <th class="p-2 border-b">Nombre</th>
+                        <th class="p-2 border-b">Código</th>
+                        <th class="p-2 border-b">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let col of colors" class="hover:bg-gray-50">
+                        <td class="p-2 border-b">
+                            <div [style.background-color]="col.hex_code"
+                                class="w-6 h-6 rounded-full border border-gray-300"></div>
+                        </td>
+                        <td class="p-2 border-b">{{ col.name }}</td>
+                        <td class="p-2 border-b font-mono text-pink-600 font-bold">{{ col.sku_code }}</td>
+                        <td class="p-2 border-b">
+                            <button (click)="deleteColor(col.id)"
+                                class="text-red-500 hover:text-red-700">Eliminar</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sizes Section -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4 text-green-600">Tallas (Códigos)</h2>
+
+            <!-- Add Form -->
+            <div class="mb-4 flex gap-2">
+                <input [(ngModel)]="newSize.name" placeholder="Nombre (ej: Grande)" class="border p-2 rounded flex-1">
+                <input [(ngModel)]="newSize.sku_code" placeholder="Código (ej: LG)"
+                    class="border p-2 rounded w-24 uppercase" maxlength="3">
+                <button (click)="addSize()"
+                    class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Agregar</button>
+            </div>
+
+            <!-- Table -->
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="p-2 border-b">Nombre</th>
+                        <th class="p-2 border-b">Código</th>
+                        <th class="p-2 border-b">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let size of sizes" class="hover:bg-gray-50">
+                        <td class="p-2 border-b">{{ size.name }}</td>
+                        <td class="p-2 border-b font-mono text-green-600 font-bold">{{ size.sku_code }}</td>
+                        <td class="p-2 border-b">
+                            <button (click)="deleteSize(size.id)"
+                                class="text-red-500 hover:text-red-700">Eliminar</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

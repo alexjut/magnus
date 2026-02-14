@@ -1,0 +1,54 @@
+<div class="list-container">
+    <header class="list-header">
+        <div class="header-content">
+            <h1>Cotizaciones</h1>
+            <p>Gestiona todas tus cotizaciones</p>
+        </div>
+        <button class="btn-primary" routerLink="/quotations/new">+ Nueva Cotización</button>
+    </header>
+
+    <div class="card table-card">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>Referencia</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Válida Hasta</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let quotation of quotations">
+                    <td class="font-mono font-bold">{{ quotation.reference }}</td>
+                    <td>{{ quotation.customer_display }}</td>
+                    <td>{{ quotation.quotation_date }}</td>
+                    <td>{{ quotation.valid_until }}</td>
+                    <td class="font-mono">{{ quotation.total_amount | currency:'COP':'symbol':'1.0-0' }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="getStatusClass(quotation.status)">
+                            {{ quotation.status_display }}
+                        </span>
+                    </td>
+                    <td class="text-right actions-cell">
+                        <button class="btn-icon" title="Ver" [routerLink]="['/quotations', quotation.id]">👁️</button>
+                        <button class="btn-icon" title="Descargar PDF" (click)="downloadPDF(quotation.id)">📄</button>
+                        <button class="btn-icon" *ngIf="quotation.status === 'DRAFT'" title="Enviar"
+                            (click)="sendQuotation(quotation.id)">📧</button>
+                        <button class="btn-icon delete" title="Eliminar"
+                            (click)="deleteQuotation(quotation.id)">🗑️</button>
+                    </td>
+                </tr>
+                <tr *ngIf="quotations.length === 0 && !loading">
+                    <td colspan="7" class="text-center text-muted py-8">
+                        No hay cotizaciones.
+                        <br>
+                        <small>Crea tu primera cotización haciendo clic en "+ Nueva Cotización"</small>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

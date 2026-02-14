@@ -1,0 +1,78 @@
+<div class="detail-container" *ngIf="quotation">
+    <header class="detail-header">
+        <div>
+            <h1>{{ quotation.reference }}</h1>
+            <p>{{ quotation.customer_display }}</p>
+        </div>
+        <div class="actions">
+            <button class="btn-secondary" routerLink="/quotations">← Volver</button>
+            <button class="btn-primary" (click)="downloadPDF()">📄 Descargar PDF</button>
+        </div>
+    </header>
+
+    <div class="card">
+        <h3>Información del Cliente</h3>
+        <div class="info-grid">
+            <div><strong>Nombre:</strong> {{ quotation.customer_name || 'N/A' }}</div>
+            <div><strong>NIT/Cédula:</strong> {{ quotation.customer_tax_id || 'N/A' }}</div>
+            <div><strong>Teléfono:</strong> {{ quotation.customer_phone || 'N/A' }}</div>
+            <div><strong>Email:</strong> {{ quotation.customer_email || 'N/A' }}</div>
+            <div><strong>Ciudad:</strong> {{ quotation.customer_city || 'N/A' }}</div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <h3>Detalles de Cotización</h3>
+        <div class="info-grid">
+            <div><strong>Fecha:</strong> {{ quotation.quotation_date }}</div>
+            <div><strong>Válida hasta:</strong> {{ quotation.valid_until }}</div>
+            <div><strong>Estado:</strong> <span class="badge">{{ quotation.status_display }}</span></div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <h3>Items</h3>
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>Descripción</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of quotation.items">
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_price | currency:'COP':'symbol':'1.0-0' }}</td>
+                    <td>{{ item.line_total | currency:'COP':'symbol':'1.0-0' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card mt-4 totals-card">
+        <div class="total-row">
+            <span>Subtotal:</span>
+            <span>{{ quotation.subtotal | currency:'COP':'symbol':'1.0-0' }}</span>
+        </div>
+        <div class="total-row">
+            <span>IVA ({{ quotation.iva_percentage }}%):</span>
+            <span>{{ quotation.iva_amount | currency:'COP':'symbol':'1.0-0' }}</span>
+        </div>
+        <div class="total-row total-final">
+            <span>TOTAL:</span>
+            <span>{{ quotation.total_amount | currency:'COP':'symbol':'1.0-0' }}</span>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <h3>Términos y Condiciones</h3>
+        <p><strong>Forma de Pago:</strong> {{ quotation.payment_terms }}</p>
+        <p><strong>Tiempo de Entrega:</strong> {{ quotation.delivery_time }}</p>
+        <p *ngIf="quotation.observations"><strong>Observaciones:</strong> {{ quotation.observations }}</p>
+    </div>
+</div>
+
+<div *ngIf="loading" class="loading">Cargando...</div>

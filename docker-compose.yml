@@ -1,0 +1,132 @@
+version: '3.8'
+
+services:
+  # Frontend - Nginx serving Angular build
+  frontend:
+    container_name: magnus_frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - static_volume:/app/staticfiles
+      - media_volume:/app/mediafiles
+    depends_on:
+      - web
+    networks:
+      magnus_network:
+        ipv4_address: 172.20.0.10
+    restart: unless-stopped
+
+  # Backend - Django REST API
+  web:
+    container_name: magnus_backend
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/mediafiles
+    ports:
+      - "8001:8000"  # External:Internal (avoid conflict with local dev on 8000)
+    depends_on:
+      - db
+      - redis
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=dev_secret_key_docker
+      - ALLOWED_HOSTS=localhost,127.0.0.1,[::1],web,172.20.0.20
+      - POSTGRES_DB=antigravity
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_HOST=db  # Uses service name, resolves to 172.20.0.30
+      - POSTGRES_PORT=5432
+      - REDIS_URL=redis://redis:6379/1  # Uses service name, resolves to 172.20.0.40
+    networks:
+      magnus_network:
+        ipv4_address: 172.20.0.20
+    restart: unless-stopped
+
+  # Database - PostgreSQL
+  db:
+    container_name: magnus_db
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"  # Exposed for pgAdmin and external tools
+    environment:
+      - POSTGRES_DB=antigravity
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    networks:
+      magnus_network:
+        ipv4_address: 172.20.0.30
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Cache - Redis
+  redis:
+    container_name: magnus_redis
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    networks:
+      magnus_network:
+        ipv4_address: 172.20.0.40
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Database Admin - pgAdmin
+  pgadmin:
+    container_name: magnus_pgadmin
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: alexjut@magnus.com
+      PGADMIN_DEFAULT_PASSWORD: alexjut1030
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "5051:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+    networks:
+      magnus_network:
+        ipv4_address: 172.20.0.50
+    restart: unless-stopped
+
+# Volumes
+volumes:
+  postgres_data:
+    name: magnus_postgres_data
+  redis_data:
+    name: magnus_redis_data
+  static_volume:
+    name: magnus_static
+  media_volume:
+    name: magnus_media
+  pgadmin_data:
+    name: magnus_pgadmin_data
+
+# Network with fixed subnet
+networks:
+  magnus_network:
+    name: magnus_network
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
